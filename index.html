@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>高爾夫上果嶺紀錄工具</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="heroPanel" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Practice to Course</p>
+        <h1>高爾夫上果嶺紀錄工具</h1>
+        <p class="hero-text">依帳號、球場與 tee 分開儲存紀錄，支援 18 洞逐桿紀錄、總表與歷史匯出。</p>
+      </div>
+    </section>
+
+    <section id="loginPanel" class="panel login-panel">
+      <div class="section-head">
+        <div>
+          <h2>依帳號名稱分開儲存資料</h2>
+        </div>
+      </div>
+      <div class="field">
+        <label for="usernameInput">使用者名稱</label>
+        <input id="usernameInput" type="text" maxlength="24" placeholder="例如：Eric">
+        <small>同一個帳號會保留個人球場與 round 紀錄。</small>
+      </div>
+      <button id="loginButton" class="btn btn-primary full-width" type="button">登入</button>
+      <div id="loginMessage" class="message is-error hidden"></div>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <section class="panel app-header">
+        <div class="app-header-row">
+          <div class="app-header-main">
+            <button id="backButton" class="back-button" type="button" aria-label="返回上一頁">←</button>
+            <h2 id="currentPageTitle">球場</h2>
+          </div>
+          <button id="menuButton" class="menu-button" type="button" aria-label="開啟選單" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </section>
+
+      <div id="menuOverlay" class="menu-overlay hidden"></div>
+      <aside id="menuDrawer" class="menu-drawer hidden" aria-hidden="true">
+        <div class="menu-drawer-head">
+          <div>
+            <p class="section-kicker">使用者</p>
+            <strong id="welcomeText"></strong>
+          </div>
+          <button id="closeMenuButton" class="menu-close-button" type="button" aria-label="關閉選單">×</button>
+        </div>
+        <nav id="appTabs" class="menu-nav" aria-label="主選單"></nav>
+        <button id="logoutButton" class="btn btn-soft full-width menu-logout-button" type="button">登出</button>
+      </aside>
+
+      <section id="coursePage" class="app-page">
+        <section class="panel course-panel">
+          <div class="section-head">
+            <div>
+              <h2>選擇球場</h2>
+            </div>
+          </div>
+          <div id="modeSwitch" class="switch-row mode-switch" role="tablist" aria-label="選擇功能模式">
+            <button class="range-tab mode-tab active" type="button" data-mode="simulation">模擬球場</button>
+            <button class="range-tab mode-tab" type="button" data-mode="score">純記桿數</button>
+          </div>
+          <div class="field">
+            <select id="courseSelect"></select>
+          </div>
+          <div id="teeSwitch" class="switch-row tee-switch" role="tablist" aria-label="選擇發球台">
+            <button class="range-tab tee-tab active" type="button" data-tee="white">White tee</button>
+            <button class="range-tab tee-tab" type="button" data-tee="red">Red tee</button>
+          </div>
+          <div class="course-action-row">
+            <button id="courseDetailsButton" class="btn btn-soft detail-button" type="button" aria-expanded="false">詳細資料</button>
+            <button id="confirmCourseButton" class="btn btn-primary" type="button">確認選擇</button>
+          </div>
+          <div id="courseDetailsPanel" class="course-details hidden">
+            <div id="courseDetailsList" class="course-detail-grid"></div>
+          </div>
+          <div id="profileMessage" class="message is-info hidden"></div>
+        </section>
+      </section>
+
+      <section id="playPage" class="app-page">
+        <section class="panel selector-panel">
+          <div class="section-head">
+            <div>
+              <p id="holeSelectorSubtitle" class="selector-subtitle"></p>
+            </div>
+            <div class="switch-row hole-page-switch">
+              <button class="range-tab hole-page-tab active" type="button" data-page="front">前 9</button>
+              <button class="range-tab hole-page-tab" type="button" data-page="back">後 9</button>
+            </div>
+          </div>
+          <div id="holeList" class="hole-grid"></div>
+        </section>
+
+        <section class="panel hole-panel">
+          <div class="play-card-grid">
+            <div class="play-card current-hole-card">
+              <h2 id="editorTitle">第 1 洞</h2>
+              <div class="hole-badges">
+                <div class="badge-card">
+                  <span>Par</span>
+                  <strong id="parValue">5</strong>
+                </div>
+                <div class="badge-card">
+                  <span>長度</span>
+                  <strong id="distanceValue">495 碼</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="play-card shot-entry-card">
+              <div class="section-head">
+                <div>
+                  <h2>輸入本桿擊球距離（碼）</h2>
+                </div>
+                <button id="toggleGreenDepthButton" class="settings-button" type="button" aria-label="設定果嶺深度" aria-expanded="false">
+                  <span class="settings-glyph">⚙</span>
+                </button>
+              </div>
+              <div id="greenDepthPanel" class="input-stack hidden">
+                <div class="field">
+                  <label for="greenDepthInput">果嶺深度（碼）</label>
+                  <input id="greenDepthInput" type="number" min="1" max="80" placeholder="20">
+                </div>
+              </div>
+              <div class="field">
+                <input id="shotDistanceInput" type="number" min="1" max="500" placeholder="例如：170">
+                <div id="shotDistanceError" class="field-error hidden"></div>
+              </div>
+              <button id="confirmShotButton" class="btn btn-primary full-width" type="button">確定這一桿</button>
+            </div>
+
+            <div class="play-card shot-record-card">
+              <div class="shot-toolbar">
+                <div>
+                  <h2>逐桿紀錄</h2>
+                </div>
+                <div class="shot-toolbar-actions">
+                  <button id="resetHoleButton" class="btn btn-danger hole-reset-button" type="button">清除此洞</button>
+                  <button id="toggleShotListButton" class="toggle-icon-button hidden" type="button" aria-label="展開逐桿紀錄" aria-expanded="false">
+                    <span class="toggle-arrow">▾</span>
+                  </button>
+                </div>
+              </div>
+              <div id="shotList" class="shot-list"></div>
+              <div id="emptyShotNote" class="empty-note">還沒有揮桿資料。</div>
+            </div>
+          </div>
+        </section>
+
+        <div id="saveHoleBar" class="save-hole-bar">
+          <button id="saveHoleRecordButton" class="btn btn-success full-width" type="button">儲存此洞紀錄</button>
+          <span id="saveHoleHint">尚未進入果嶺，完成後才能儲存此洞紀錄。</span>
+          <button id="goSummaryButton" class="btn btn-soft full-width" type="button">前往總表</button>
+        </div>
+      </section>
+
+      <section id="scorePlayPage" class="app-page">
+        <section class="panel selector-panel">
+          <div class="section-head">
+            <div>
+              <p id="scoreHoleSelectorSubtitle" class="selector-subtitle">純記桿數模式</p>
+            </div>
+            <div class="switch-row hole-page-switch">
+              <button class="range-tab score-hole-page-tab active" type="button" data-score-page="front">前 9</button>
+              <button class="range-tab score-hole-page-tab" type="button" data-score-page="back">後 9</button>
+            </div>
+          </div>
+          <div id="scoreHoleList" class="hole-grid"></div>
+        </section>
+
+        <section class="panel hole-panel">
+          <div class="play-card-grid">
+            <div class="play-card current-hole-card">
+              <h2 id="scoreEditorTitle">第 1 洞</h2>
+              <div class="hole-badges">
+                <div class="badge-card">
+                  <span>Par</span>
+                  <strong id="scoreParValue">2</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="play-card shot-entry-card">
+              <div class="section-head">
+                <div>
+                  <h2>輸入本洞桿數</h2>
+                </div>
+              </div>
+              <div class="field">
+                <div id="scoreShotPresetGrid" class="score-shot-preset-grid">
+                  <button class="score-shot-preset" type="button" data-score-shot="1">1</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="2">2</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="3">3</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="4">4</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="5">5</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="6">6</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="7">7</button>
+                  <button class="score-shot-preset" type="button" data-score-shot="8">8</button>
+                  <button id="scoreMoreShotsButton" class="score-shot-preset score-shot-preset-more" type="button">更多</button>
+                </div>
+                <div id="scoreCustomShotsField" class="hidden">
+                  <input id="scoreShotsInput" type="number" min="1" max="20" placeholder="例如：9">
+                </div>
+                <div id="scoreShotsError" class="field-error hidden"></div>
+              </div>
+              <button id="scoreSaveHoleButton" class="btn btn-primary full-width" type="button">儲存本洞桿數</button>
+            </div>
+
+            <div class="play-card shot-record-card">
+              <div class="shot-toolbar">
+                <div>
+                  <h2>本洞紀錄</h2>
+                </div>
+                <div class="shot-toolbar-actions">
+                  <button id="scoreResetHoleButton" class="btn btn-danger hole-reset-button" type="button">清除此洞</button>
+                </div>
+              </div>
+              <div id="scoreHoleNote" class="empty-note">尚未儲存本洞桿數。</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="save-hole-bar">
+          <span id="scoreSaveHoleHint">輸入本洞桿數後即可儲存，系統會自動切換下一洞。</span>
+          <span id="scoreSaveHoleNextHint" class="save-hole-next-hint hidden"></span>
+          <button id="scoreGoSummaryButton" class="btn btn-soft full-width" type="button">前往總表</button>
+        </div>
+      </section>
+
+      <section id="summaryPage" class="app-page">
+        <section class="panel round-save-panel">
+          <div class="section-head">
+            <div>
+              <h2>儲存本次 Round</h2>
+            </div>
+          </div>
+          <div class="switch-row round-mode-switch" role="tablist" aria-label="Round 儲存範圍">
+            <button class="range-tab round-mode-tab" type="button" data-round-save-mode="front">前 9</button>
+            <button class="range-tab round-mode-tab" type="button" data-round-save-mode="back">後 9</button>
+            <button class="range-tab round-mode-tab active" type="button" data-round-save-mode="full">18 洞</button>
+          </div>
+          <div class="round-save-grid">
+            <div class="stat-card">
+              <span>完成狀態</span>
+              <strong id="roundSaveStatusValue">0 / 18</strong>
+              <div id="roundSaveCourseValue" class="round-save-course-value">棕梠湖球場 White tee</div>
+            </div>
+          </div>
+          <button id="saveRoundButton" class="btn btn-success full-width" type="button">儲存本次 Round</button>
+          <div id="saveRoundMessage" class="message is-info hidden"></div>
+        </section>
+
+        <section class="panel overview-panel">
+          <div class="section-head">
+            <div>
+              <h2 id="overviewTitle">18 洞紀錄</h2>
+            </div>
+            <div class="overview-total">
+              <span>總揮桿</span>
+              <strong id="totalShotsValue">0 / 72</strong>
+            </div>
+          </div>
+          <div id="overviewList" class="overview-list"></div>
+        </section>
+      </section>
+
+      <section id="scoreSummaryPage" class="app-page">
+        <section class="panel round-save-panel">
+          <div class="section-head">
+            <div>
+              <h2>儲存本次 Round</h2>
+            </div>
+          </div>
+          <div class="switch-row round-mode-switch" role="tablist" aria-label="純記桿數儲存範圍">
+            <button class="range-tab score-round-mode-tab" type="button" data-score-round-save-mode="front">前 9</button>
+            <button class="range-tab score-round-mode-tab" type="button" data-score-round-save-mode="back">後 9</button>
+            <button class="range-tab score-round-mode-tab active" type="button" data-score-round-save-mode="full">18 洞</button>
+          </div>
+          <div class="round-save-grid">
+            <div class="stat-card">
+              <span>完成狀態</span>
+              <strong id="scoreRoundSaveStatusValue">0 / 18</strong>
+              <div class="round-save-course-value">純記桿數模式</div>
+            </div>
+          </div>
+          <button id="scoreSaveRoundButton" class="btn btn-success full-width" type="button">儲存本次 Round</button>
+          <div id="scoreSaveRoundMessage" class="message is-info hidden"></div>
+        </section>
+
+        <section class="panel overview-panel">
+          <div class="section-head">
+            <div>
+              <h2 id="scoreOverviewTitle">18 洞紀錄</h2>
+            </div>
+            <div class="overview-total">
+              <span>總揮桿</span>
+              <strong id="scoreTotalShotsValue">0 / 36</strong>
+            </div>
+          </div>
+          <div id="scoreOverviewList" class="overview-list"></div>
+        </section>
+      </section>
+
+      <section id="historyPage" class="app-page">
+        <section class="panel round-history-panel">
+          <div class="section-head">
+            <div></div>
+            <button id="toggleRoundHistoryButton" class="toggle-icon-button hidden" type="button" aria-label="展開歷史紀錄" aria-expanded="false">
+              <span class="toggle-arrow">▾</span>
+            </button>
+          </div>
+          <div id="exportResult" class="message is-info hidden"></div>
+          <div id="recentRoundsList" class="round-history-list"></div>
+          <div id="recentRoundsEmpty" class="empty-note hidden">還沒有 round 歷史紀錄。</div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="page-course.js"></script>
+  <script src="page-play.js"></script>
+  <script src="page-summary.js"></script>
+  <script src="page-history.js"></script>
+  <script src="page-score.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
